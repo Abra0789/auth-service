@@ -8,9 +8,9 @@ import { User } from '../../src/entities/User.js';
 import { validationErrorResponseSchema } from '../../src/validators/register.js';
 
 const validUser = {
-    firstName: 'Rayan',
-    lastName: 'Hossain',
-    email: 'rayan.cit.bd@gmail.com',
+    firstName: 'Abrar',
+    lastName: 'Galib',
+    email: 'galibabrar06@gmail.com',
     password: 'Pa$$w0rd',
 };
 
