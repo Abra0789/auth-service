@@ -36,6 +36,21 @@ export class AuthController {
             password,
         });
 
+        const accessToken = 'akhjkguyjfyjtf';
+        const refreshToken = 'jkhguyjtf';
+        res.cookie('accessToken', accessToken, {
+            domain: 'localhost',
+            sameSite: 'strict',
+            httpOnly: true,
+            maxAge: 1000 * 60 * 60, // 1 hour
+        });
+        res.cookie('refreshToken', refreshToken, {
+            domain: 'localhost',
+            sameSite: 'strict',
+            httpOnly: true,
+            maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+        });
+
         return res.status(201).json({
             message: 'User registered successfully.',
         });

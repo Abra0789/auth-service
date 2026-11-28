@@ -132,6 +132,37 @@ describe('POST /auth/register', () => {
         );
     });
 
+    describe('token', () => {
+        interface Headers {
+            ['set-cookie']: string[];
+        }
+        it('should return the access token and refresh token inside a cookie', async () => {
+            const response = await registerUser();
+
+            const cookies =
+                (response.headers as unknown as Headers)['set-cookie'] ?? [];
+
+            let accessToken: string | undefined;
+            let refreshToken: string | undefined;
+
+            //Set-Cookie: accessToken=eyJhbGciOi...; Path=/; HttpOnly; Secure; SameSite=Strict
+            cookies.forEach((cookie: string) => {
+                if (cookie.startsWith('accessToken=')) {
+                    accessToken = cookie.split(';')[0]?.split('=')[1];
+                }
+                if (cookie.startsWith('refreshToken=')) {
+                    refreshToken = cookie.split(';')[0]?.split('=')[1];
+                }
+            });
+
+            expect(accessToken).toBeDefined();
+            expect(accessToken).toBeTruthy();
+
+            expect(refreshToken).toBeDefined();
+            expect(refreshToken).toBeTruthy();
+        });
+    });
+
     describe('Given invalid field values', () => {
         it.each([
             {
