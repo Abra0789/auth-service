@@ -15,7 +15,7 @@ export class UserService {
         }
         const salt = await bcrypt.genSalt(saltRound);
         const hashPassword = await bcrypt.hash(password, salt);
-        await this.userRepository.save({
+        return await this.userRepository.save({
             firstName,
             lastName,
             email,

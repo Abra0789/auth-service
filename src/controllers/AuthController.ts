@@ -3,6 +3,7 @@ import createHttpError from 'http-errors';
 import { UserService } from '../services/UserService.js';
 import type { RegisterUserRequest } from '../types/index.js';
 import { registerSchema } from '../validators/register.js';
+import { sign, type JwtPayload } from 'jsonwebtoken';
 
 export class AuthController {
     constructor(private userService: UserService) {}
@@ -29,17 +30,30 @@ export class AuthController {
 
         const { firstName, lastName, email, password } = validationResult.data;
 
-        await this.userService.create({
+        const user = await this.userService.create({
             firstName,
             lastName,
             email,
             password,
         });
 
-        const accessToken =
-            'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.NHVaYe26MbtOYhSKkoKYdFVomg4i8ZJd8_-RU8VNbftc4TSMb4bXP3l3YlNWACwyXPGffz5aXHc6lty1Y2t4SWRqGteragsVdZufDn5BlnJl9pdR_kdVFUsra2rWKEofkZeIC4yWytE58sMIihvo9H1ScmmVwBcQP6XETqYd0aSHp1gOa9RdUPDvoXQ5oqygTqVtxaDr6wUFKrKItgBMzWIdNZ6y7O9E0DhEPTbE9rfBo6KTFsHAZnMg4k68CDp2woYIaXbmYTWcvbzIuHO7_37GT79XdIwkm95QJ7hYC9RiwrV7mesbY4PAahERJawntho0my942XheVLmGwLMBkQ';
-        const refreshToken =
-            'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.NHVaYe26MbtOYhSKkoKYdFVomg4i8ZJd8_-RU8VNbftc4TSMb4bXP3l3YlNWACwyXPGffz5aXHc6lty1Y2t4SWRqGteragsVdZufDn5BlnJl9pdR_kdVFUsra2rWKEofkZeIC4yWytE58sMIihvo9H1ScmmVwBcQP6XETqYd0aSHp1gOa9RdUPDvoXQ5oqygTqVtxaDr6wUFKrKItgBMzWIdNZ6y7O9E0DhEPTbE9rfBo6KTFsHAZnMg4k68CDp2woYIaXbmYTWcvbzIuHO7_37GT79XdIwkm95QJ7hYC9RiwrV7mesbY4PAahERJawntho0my942XheVLmGwLMBkQ';
+        const privateKey = 'privateKey';
+        const payload: JwtPayload = {
+            sub: String(user.id),
+        };
+
+         
+        const accessToken: string = sign(payload, privateKey, {
+            expiresIn: '1h',
+            issuer: 'auth-service',
+        });
+
+         
+        const refreshToken: string = sign(payload, privateKey, {
+            expiresIn: '7d',
+            issuer: 'auth-service',
+        });
+
         res.cookie('accessToken', accessToken, {
             domain: 'localhost',
             sameSite: 'strict',
