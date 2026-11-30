@@ -6,6 +6,7 @@ import { Roles } from '../../src/constants/index.js';
 import { AppDataSource } from '../../src/data-source.js';
 import { User } from '../../src/entities/User.js';
 import { validationErrorResponseSchema } from '../../src/validators/register.js';
+import { isjwt } from '../../src/utils/index.js';
 
 const validUser = {
     firstName: 'Abrar',
@@ -156,10 +157,10 @@ describe('POST /auth/register', () => {
             });
 
             expect(accessToken).toBeDefined();
-            expect(accessToken).toBeTruthy();
+            expect(isjwt(accessToken)).toBeTruthy();
 
             expect(refreshToken).toBeDefined();
-            expect(refreshToken).toBeTruthy();
+            expect(isjwt(refreshToken)).toBeTruthy();
         });
     });
 
