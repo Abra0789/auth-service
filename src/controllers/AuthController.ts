@@ -42,13 +42,11 @@ export class AuthController {
             sub: String(user.id),
         };
 
-         
         const accessToken: string = sign(payload, privateKey, {
             expiresIn: '1h',
             issuer: 'auth-service',
         });
 
-         
         const refreshToken: string = sign(payload, privateKey, {
             expiresIn: '7d',
             issuer: 'auth-service',
