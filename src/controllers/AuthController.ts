@@ -80,7 +80,7 @@ export class AuthController {
             domain: 'localhost',
             sameSite: 'strict',
             httpOnly: true,
-            maxAge: 1000 * 60 * 60 * 24 * 7 * 365, // 1 year
+            maxAge: 1000 * 60 * 60 * 24 * 365, // 1 year
         });
 
         return res.status(201).json({
