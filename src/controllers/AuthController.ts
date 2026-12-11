@@ -6,6 +6,7 @@ import { registerSchema } from '../validators/register.js';
 import { sign, type JwtPayload } from 'jsonwebtoken';
 import { join } from 'path/win32';
 import { readFileSync } from 'fs';
+import { Config } from '../config/index.js';
 
 export class AuthController {
     constructor(private userService: UserService) {}
@@ -65,10 +66,14 @@ export class AuthController {
             issuer: 'auth-service',
         });
 
-        const refreshToken: string = sign(payload, 'sc', {
-            expiresIn: '1y',
-            issuer: 'auth-service',
-        });
+        const refreshToken: string = sign(
+            payload,
+            Config.JWT_REFRESH_TOKEN_SECRET_KEY,
+            {
+                expiresIn: '1y',
+                issuer: 'auth-service',
+            },
+        );
 
         res.cookie('accessToken', accessToken, {
             domain: 'localhost',
