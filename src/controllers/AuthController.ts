@@ -4,6 +4,8 @@ import { UserService } from '../services/UserService.js';
 import type { RegisterUserRequest } from '../types/index.js';
 import { registerSchema } from '../validators/register.js';
 import { sign, type JwtPayload } from 'jsonwebtoken';
+import { join } from 'path/win32';
+import { readFileSync } from 'fs';
 
 export class AuthController {
     constructor(private userService: UserService) {}
@@ -37,18 +39,34 @@ export class AuthController {
             password,
         });
 
-        const privateKey = 'privateKey';
+        let privateKey: Buffer;
+
+        try {
+            privateKey = readFileSync(
+                join(import.meta.dirname, '../../certs/private.pem'),
+            );
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (errr) {
+            const error = createHttpError(
+                '500',
+                'Error while reading private key file',
+            );
+            next(error);
+            return;
+        }
         const payload: JwtPayload = {
             sub: String(user.id),
+            role: user.role,
         };
 
         const accessToken: string = sign(payload, privateKey, {
+            algorithm: 'RS256',
             expiresIn: '1h',
             issuer: 'auth-service',
         });
 
-        const refreshToken: string = sign(payload, privateKey, {
-            expiresIn: '7d',
+        const refreshToken: string = sign(payload, 'sc', {
+            expiresIn: '1y',
             issuer: 'auth-service',
         });
 
@@ -62,7 +80,7 @@ export class AuthController {
             domain: 'localhost',
             sameSite: 'strict',
             httpOnly: true,
-            maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+            maxAge: 1000 * 60 * 60 * 24 * 7 * 365, // 1 year
         });
 
         return res.status(201).json({
